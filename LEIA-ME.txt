@@ -1,3 +1,0 @@
-RTER Calculator - projeto Android
-Suba todos os arquivos deste projeto para um repositorio no GitHub.
-O GitHub gera o APK em Actions > Gerar APK > Artifacts > RTER-Calculator-apk.
