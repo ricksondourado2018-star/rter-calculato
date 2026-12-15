@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>RTER Calculator 0.1</title>
+<meta name="claude:search" content="Calculadora online da Relação Temporal-Espacial de Rickson (RTER), P_R = 2π f Δt / Δx, equivalente à constante de fase β. Permite cálculo direto e inverso, conversão de unidades, modo TDR de ida e volta e comparação com valor de referência. Visual simples de formulário.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--tx:#1b1f24;--mut:#5b6572;--bd:#d6dae0;--ac:#2563eb;--ok:#e8f5ec;--okt:#14532d;--er:#fdecec;--ert:#7f1d1d;--wa:#fff7e0;--wat:#6b4a00;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14171c;--card:#1d2127;--tx:#e8eaee;--mut:#9aa3af;--bd:#343a43;--ac:#6ea0ff;--ok:#12301c;--okt:#9be3b2;--er:#3a1717;--ert:#ffb4b4;--wa:#3a3012;--wat:#ffd98a}}
+:root[data-theme="dark"]{--bg:#14171c;--card:#1d2127;--tx:#e8eaee;--mut:#9aa3af;--bd:#343a43;--ac:#6ea0ff;--ok:#12301c;--okt:#9be3b2;--er:#3a1717;--ert:#ffb4b4;--wa:#3a3012;--wat:#ffd98a}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:640px;margin:0 auto;padding:20px 16px 40px}
+h1{font-size:1.5rem;margin:0 0 4px}
+.sub{color:var(--mut);margin:0 0 18px;font-size:.92rem}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:16px;margin-bottom:16px}
+label{display:block;font-weight:600;margin:12px 0 4px;font-size:.92rem}
+.row{display:flex;gap:8px}
+input,select{font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:9px 10px;width:100%}
+.row select{width:90px;flex:none}
+.modes{display:flex;flex-wrap:wrap;gap:6px}
+.modes button{flex:1 1 auto}
+button{font:inherit;cursor:pointer;border:1px solid var(--bd);background:var(--bg);color:var(--tx);border-radius:8px;padding:9px 12px}
+button.on,button.go{background:var(--ac);border-color:var(--ac);color:#fff;font-weight:600}
+button.go{width:100%;margin-top:16px;padding:11px}
+.chk{display:flex;gap:8px;align-items:center;margin-top:12px;font-weight:400}
+.chk input{width:auto}
+.msg{border-radius:8px;padding:10px 12px;margin-top:12px;font-size:.93rem}
+.ok{background:var(--ok);color:var(--okt)}.er{background:var(--er);color:var(--ert)}.wa{background:var(--wa);color:var(--wat)}
+.big{font-size:1.4rem;font-weight:700}
+.res div{margin:3px 0}
+.hint{color:var(--mut);font-size:.85rem;margin-top:4px}
+details summary{cursor:pointer;font-weight:600}
+</style>
+</head>
+<body>
+<main>
+<h1>RTER Calculator 0.1</h1>
+<p class="sub">Relação Temporal-Espacial de Rickson: P<sub>R</sub> = 2π f Δt / Δx. Quando Δt e Δx descrevem a mesma progressão de fase, P<sub>R</sub> = β (constante de fase).</p>
+
+<div class="card">
+  <div class="modes" id="modes"></div>
+  <div id="fields"></div>
+  <label class="chk" id="tdrBox"><input type="checkbox" id="tdr"> Δt é tempo de ida e volta (TDR)</label>
+  <button class="go" id="go">Calcular</button>
+  <div id="out"></div>
+</div>
+
+<div class="card">
+  <details>
+    <summary>Comparar com β de referência independente</summary>
+    <p class="hint">Use um valor de datasheet ou de medição independente, não recalculado das mesmas entradas.</p>
+    <label for="cmpPr">P<sub>R</sub> a comparar (rad/m)</label><input id="cmpPr" type="number" step="any">
+    <label for="ref">β de referência (rad/m)</label><input id="ref" type="number" step="any">
+    <label for="orig">Origem da referência</label><input id="orig" type="text" placeholder="ex.: datasheet RG-58">
+    <button class="go" id="cmp">Comparar</button>
+    <div id="cmpOut"></div>
+  </details>
+</div>
+
+<div class="card">
+  <details>
+    <summary>Limitações</summary>
+    <ul>
+      <li>A RTER sozinha não determina atenuação, perdas Joule, impedância característica ou queda de tensão.</li>
+      <li>Em meios dispersivos, a velocidade de fase depende da frequência.</li>
+      <li>Reflexões e atrasos de instrumentos afetam a medição temporal.</li>
+    </ul>
+  </details>
+</div>
+</main>
+
+<script>
+var U={freq:{Hz:1,kHz:1e3,MHz:1e6,GHz:1e9},tempo:{s:1,ms:1e-3,"µs":1e-6,ns:1e-9,ps:1e-12},dist:{m:1,mm:1e-3,cm:1e-2,km:1e3,ft:0.3048,"in":0.0254}};
+var F={f:{l:"Frequência f",g:"freq",u:"MHz",v:100},dt:{l:"Intervalo temporal Δt",g:"tempo",u:"ns",v:5.05},dx:{l:"Distância Δx",g:"dist",u:"m",v:1},pr:{l:"P_R (rad/m)",g:null,v:3.17}};
+var M={direto:{n:"Direto (P_R)",c:["f","dt","dx"]},dt:{n:"Inverso: Δt",c:["pr","dx","f"]},dx:{n:"Inverso: Δx",c:["pr","f","dt"]},f:{n:"Inverso: f",c:["pr","dx","dt"]}};
+var modo="direto";
+var $=function(i){return document.getElementById(i)};
+
+function pos(v,n){
+  if(v===""||v===null||isNaN(v)) throw new Error(n+": informe um valor numérico.");
+  v=Number(v);
+  if(!isFinite(v)) throw new Error(n+": o valor deve ser finito.");
+  if(v<=0) throw new Error(n+" deve ser positivo.");
+  return v;
+}
+function fin(v,n){ if(!isFinite(v)) throw new Error("Erro numérico: "+n+" não é finito."); return v; }
+function fmt(v){ return Number(v).toPrecision(6).replace(/\.?0+(e|$)/,"$1"); }
+
+function build(){
+  var h="";
+  M[modo].c.forEach(function(k){
+    var d=F[k];
+    h+='<label for="in_'+k+'">'+d.l+'</label><div class="row"><input id="in_'+k+'" type="number" step="any" value="'+d.v+'">';
+    if(d.g){ h+='<select id="un_'+k+'">'+Object.keys(U[d.g]).map(function(u){return '<option'+(u===d.u?' selected':'')+'>'+u+'</option>'}).join("")+'</select>'; }
+    h+='</div>';
+  });
+  $("fields").innerHTML=h;
+  $("tdrBox").style.display=(modo==="direto")?"flex":"none";
+  $("out").innerHTML="";
+  document.querySelectorAll("#modes button").forEach(function(b){b.className=(b.dataset.m===modo)?"on":""});
+}
+function get(k){
+  var d=F[k],v=$("in_"+k).value;
+  if(!d.g) return pos(v,"P_R");
+  var u=$("un_"+k).value;
+  return pos(v,d.l)*U[d.g][u];
+}
+function msg(c,t){return '<div class="msg '+c+'">'+t+'</div>'}
+
+function calc(){
+  try{
+    var out="";
+    if(modo==="direto"){
+      var f=get("f"),dt=get("dt"),dx=get("dx"),tdr=$("tdr").checked;
+      if(tdr) dt=dt/2;
+      var w=2*Math.PI*f,pr=fin(w*dt/dx,"P_R"),vp=fin(dx/dt,"velocidade de fase"),lam=fin(2*Math.PI/pr,"comprimento de onda"),ph=fin(pr*dx,"fase");
+      $("cmpPr").value=pr;
+      out='<div class="msg ok res"><div class="big">P<sub>R</sub> = '+fmt(pr)+' rad/m</div>'+
+        '<div>ω = '+fmt(w)+' rad/s</div><div>Velocidade de fase = '+fmt(vp)+' m/s ('+fmt(vp/299792458)+' c)</div>'+
+        '<div>Comprimento de onda = '+fmt(lam)+' m</div><div>Deslocamento de fase = '+fmt(ph)+' rad ('+fmt(ph*180/Math.PI)+'°)</div></div>';
+      if(f*dt>=1) out+=msg("wa","O atraso corresponde a um ou mais ciclos completos: a fase medida é ambígua módulo 2π (pode ser necessário phase unwrapping).");
+      if(tdr) out+=msg("wa","Δt tratado como tempo de ida e volta (dividido por 2).");
+    } else if(modo==="dt"){
+      var pr=get("pr"),dx=get("dx"),f=get("f");
+      out=msg("ok",'<span class="big">Δt = '+fmt(fin(pr*dx/(2*Math.PI*f),"Δt"))+' s</span>');
+    } else if(modo==="dx"){
+      var pr=get("pr"),f=get("f"),dt=get("dt");
+      out=msg("ok",'<span class="big">Δx = '+fmt(fin(2*Math.PI*f*dt/pr,"Δx"))+' m</span>');
+    } else {
+      var pr=get("pr"),dx=get("dx"),dt=get("dt");
+      out=msg("ok",'<span class="big">f = '+fmt(fin(pr*dx/(2*Math.PI*dt),"f"))+' Hz</span>');
+    }
+    $("out").innerHTML=out;
+  }catch(e){ $("out").innerHTML=msg("er",e.message); }
+}
+function cmp(){
+  try{
+    var pr=Number($("cmpPr").value),ref=Number($("ref").value);
+    if($("cmpPr").value===""||!isFinite(pr)) throw new Error("Informe o P_R a comparar.");
+    if($("ref").value===""||!isFinite(ref)||ref===0) throw new Error("β de referência deve ser finito e diferente de zero.");
+    var ea=Math.abs(pr-ref),er=ea/Math.abs(ref)*100;
+    var h=msg("ok","Diferença absoluta: "+fmt(ea)+" rad/m<br>Erro relativo: "+fmt(er)+"%");
+    if(!$("orig").value.trim()) h+=msg("wa","Informe a origem da referência.");
+    $("cmpOut").innerHTML=h;
+  }catch(e){ $("cmpOut").innerHTML=msg("er",e.message); }
+}
+Object.keys(M).forEach(function(k){
+  var b=document.createElement("button");b.textContent=M[k].n;b.dataset.m=k;
+  b.onclick=function(){modo=k;build()};$("modes").appendChild(b);
+});
+$("go").onclick=calc;$("cmp").onclick=cmp;
+build();
+</script>
+</body>
+</html>
