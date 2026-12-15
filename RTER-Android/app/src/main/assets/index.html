@@ -3,157 +3,135 @@
 <head>
 <meta charset="utf-8">
 <title>RTER Calculator 0.1</title>
-<meta name="claude:search" content="Calculadora online da Relação Temporal-Espacial de Rickson (RTER), P_R = 2π f Δt / Δx, equivalente à constante de fase β. Permite cálculo direto e inverso, conversão de unidades, modo TDR de ida e volta e comparação com valor de referência. Visual simples de formulário.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
-:root{--bg:#f6f7f9;--card:#fff;--tx:#1b1f24;--mut:#5b6572;--bd:#d6dae0;--ac:#2563eb;--ok:#e8f5ec;--okt:#14532d;--er:#fdecec;--ert:#7f1d1d;--wa:#fff7e0;--wat:#6b4a00;
-box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14171c;--card:#1d2127;--tx:#e8eaee;--mut:#9aa3af;--bd:#343a43;--ac:#6ea0ff;--ok:#12301c;--okt:#9be3b2;--er:#3a1717;--ert:#ffb4b4;--wa:#3a3012;--wat:#ffd98a}}
-:root[data-theme="dark"]{--bg:#14171c;--card:#1d2127;--tx:#e8eaee;--mut:#9aa3af;--bd:#343a43;--ac:#6ea0ff;--ok:#12301c;--okt:#9be3b2;--er:#3a1717;--ert:#ffb4b4;--wa:#3a3012;--wat:#ffd98a}
-html{scroll-padding-top:env(safe-area-inset-top,0px)}
+:root{--bg:#eef2fb;--card:#fff;--tx:#0f172a;--mut:#64748b;--bd:#dbe3f3;--chip:#e6edfb;--ac:#2563eb;--ok:#eaf2ff;--wa:#fff7e0;--wat:#6b4a00;--er:#fdecec;--ert:#7f1d1d}
+@media (prefers-color-scheme:dark){:root{--bg:#0b1226;--card:#131c36;--tx:#e8eeff;--mut:#97a3c0;--bd:#26335a;--chip:#1c2850;--ac:#6ea0ff;--ok:#16264d;--wa:#3a3012;--wat:#ffd98a;--er:#3a1717;--ert:#ffb4b4}}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-main{max-width:640px;margin:0 auto;padding:20px 16px 40px}
-h1{font-size:1.5rem;margin:0 0 4px}
-.sub{color:var(--mut);margin:0 0 18px;font-size:.92rem}
-.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:16px;margin-bottom:16px}
-label{display:block;font-weight:600;margin:12px 0 4px;font-size:.92rem}
-.row{display:flex;gap:8px}
-input,select{font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:9px 10px;width:100%}
-.row select{width:90px;flex:none}
-.modes{display:flex;flex-wrap:wrap;gap:6px}
-.modes button{flex:1 1 auto}
-button{font:inherit;cursor:pointer;border:1px solid var(--bd);background:var(--bg);color:var(--tx);border-radius:8px;padding:9px 12px}
-button.on,button.go{background:var(--ac);border-color:var(--ac);color:#fff;font-weight:600}
-button.go{width:100%;margin-top:16px;padding:11px}
-.chk{display:flex;gap:8px;align-items:center;margin-top:12px;font-weight:400}
-.chk input{width:auto}
-.msg{border-radius:8px;padding:10px 12px;margin-top:12px;font-size:.93rem}
-.ok{background:var(--ok);color:var(--okt)}.er{background:var(--er);color:var(--ert)}.wa{background:var(--wa);color:var(--wat)}
-.big{font-size:1.4rem;font-weight:700}
-.res div{margin:3px 0}
-.hint{color:var(--mut);font-size:.85rem;margin-top:4px}
-details summary{cursor:pointer;font-weight:600}
+html,body{margin:0}
+body{background:var(--bg);color:var(--tx);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.hero{background:linear-gradient(135deg,#1e3a8a,#2563eb 65%,#22d3ee);color:#fff;padding:calc(env(safe-area-inset-top,0px) + 22px) 20px 56px;border-radius:0 0 28px 28px}
+.brand{display:flex;gap:12px;align-items:center;max-width:640px;margin:0 auto}
+.logo{width:48px;height:48px;border-radius:13px;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);display:grid;place-items:center;flex:none}
+h1{font-size:1.25rem;margin:0;line-height:1.2}
+.sub{margin:2px 0 0;font-size:.85rem;opacity:.85}
+main{max-width:640px;margin:-34px auto 0;padding:0 14px calc(env(safe-area-inset-bottom,0px) + 32px)}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:16px;margin-bottom:14px;box-shadow:0 6px 20px rgba(15,23,42,.08)}
+.modes{display:flex;gap:6px;overflow-x:auto}
+.modes button{flex:1 0 auto;border:0;background:var(--chip);color:var(--tx);border-radius:999px;padding:8px 14px;font:inherit;font-weight:600;font-size:.9rem;cursor:pointer}
+.modes button.on{background:var(--ac);color:#fff}
+.fld{background:var(--bg);border:1px solid var(--bd);border-radius:14px;padding:8px 12px;margin-top:10px;display:flex;align-items:center;gap:8px}
+.fld div{flex:1;min-width:0}
+.fld label{display:block;font-size:.75rem;color:var(--mut)}
+.fld input{width:100%;border:0;background:transparent;color:var(--tx);font:700 1.2rem system-ui,sans-serif;padding:2px 0;outline:0}
+.fld select{border:0;background:var(--chip);color:var(--ac);font:700 .9rem system-ui,sans-serif;border-radius:10px;padding:8px 6px}
+.fld:focus-within{border-color:var(--ac)}
+.sw{display:flex;justify-content:space-between;align-items:center;margin-top:14px;font-size:.92rem}
+.sw input{appearance:none;width:46px;height:26px;border-radius:999px;background:var(--chip);border:1px solid var(--bd);position:relative;cursor:pointer;transition:.2s;flex:none}
+.sw input::after{content:"";position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:#94a3b8;transition:.2s}
+.sw input:checked{background:var(--ac)}
+.sw input:checked::after{left:22px;background:#fff}
+.go{width:100%;margin-top:16px;border:0;border-radius:14px;padding:13px;font:700 1rem system-ui,sans-serif;color:#fff;background:linear-gradient(135deg,#2563eb,#1e40af);cursor:pointer}
+.res{background:var(--ok);border-radius:14px;padding:14px;margin-top:14px}
+.res small{color:var(--mut);display:block}
+.big{font-size:1.9rem;font-weight:800;color:var(--ac);line-height:1.2}
+.res .r{display:flex;justify-content:space-between;gap:12px;border-top:1px solid var(--bd);padding:6px 0;font-size:.92rem}
+.res .r b{text-align:right}
+.msg{border-radius:12px;padding:10px 12px;margin-top:10px;font-size:.9rem}
+.wa{background:var(--wa);color:var(--wat)}.er{background:var(--er);color:var(--ert)}
+details summary{cursor:pointer;font-weight:700}
+.hint{color:var(--mut);font-size:.85rem}
+.plain{width:100%;margin-top:6px}
 </style>
 </head>
 <body>
+<header class="hero"><div class="brand">
+  <div class="logo"><svg width="34" height="30" viewBox="0 0 34 30" aria-hidden="true"><text x="17" y="14" text-anchor="middle" font-family="system-ui,sans-serif" font-weight="800" font-size="12" fill="#fff">RTER</text><path d="M3 23 q4-8 7 0 t7 0 t7 0 t7 0" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg></div>
+  <div><h1>RTER Calculator</h1><p class="sub">Constante de fase P<sub>R</sub> = 2π f Δt / Δx</p></div>
+</div></header>
 <main>
-<h1>RTER Calculator 0.1</h1>
-<p class="sub">Relação Temporal-Espacial de Rickson: P<sub>R</sub> = 2π f Δt / Δx. Quando Δt e Δx descrevem a mesma progressão de fase, P<sub>R</sub> = β (constante de fase).</p>
-
 <div class="card">
   <div class="modes" id="modes"></div>
   <div id="fields"></div>
-  <label class="chk" id="tdrBox"><input type="checkbox" id="tdr"> Δt é tempo de ida e volta (TDR)</label>
+  <label class="sw"><span>Δt é tempo de ida e volta (TDR)</span><input type="checkbox" id="tdr"></label>
   <button class="go" id="go">Calcular</button>
   <div id="out"></div>
 </div>
-
-<div class="card">
-  <details>
-    <summary>Comparar com β de referência independente</summary>
-    <p class="hint">Use um valor de datasheet ou de medição independente, não recalculado das mesmas entradas.</p>
-    <label for="cmpPr">P<sub>R</sub> a comparar (rad/m)</label><input id="cmpPr" type="number" step="any">
-    <label for="ref">β de referência (rad/m)</label><input id="ref" type="number" step="any">
-    <label for="orig">Origem da referência</label><input id="orig" type="text" placeholder="ex.: datasheet RG-58">
-    <button class="go" id="cmp">Comparar</button>
-    <div id="cmpOut"></div>
-  </details>
-</div>
-
-<div class="card">
-  <details>
-    <summary>Limitações</summary>
-    <ul>
-      <li>A RTER sozinha não determina atenuação, perdas Joule, impedância característica ou queda de tensão.</li>
-      <li>Em meios dispersivos, a velocidade de fase depende da frequência.</li>
-      <li>Reflexões e atrasos de instrumentos afetam a medição temporal.</li>
-    </ul>
-  </details>
-</div>
+<div class="card"><details><summary>Comparar com β de referência</summary>
+  <p class="hint">Use um valor de datasheet ou de medição independente, não recalculado das mesmas entradas.</p>
+  <div class="fld"><div><label for="cmpPr">P_R a comparar (rad/m)</label><input id="cmpPr" inputmode="decimal"></div></div>
+  <div class="fld"><div><label for="ref">β de referência (rad/m)</label><input id="ref" inputmode="decimal"></div></div>
+  <div class="fld"><div><label for="orig">Origem da referência</label><input id="orig" placeholder="ex.: datasheet RG-58"></div></div>
+  <button class="go" id="cmp">Comparar</button><div id="cmpOut"></div>
+</details></div>
+<div class="card"><details><summary>Limitações</summary>
+  <ul class="hint"><li>A RTER sozinha não determina atenuação, perdas Joule, impedância característica ou queda de tensão.</li>
+  <li>Em meios dispersivos, a velocidade de fase depende da frequência.</li>
+  <li>Reflexões e atrasos de instrumentos afetam a medição temporal.</li>
+  <li>Δt e Δx devem representar o mesmo avanço de fase.</li></ul>
+</details></div>
 </main>
-
 <script>
 var U={freq:{Hz:1,kHz:1e3,MHz:1e6,GHz:1e9},tempo:{s:1,ms:1e-3,"µs":1e-6,ns:1e-9,ps:1e-12},dist:{m:1,mm:1e-3,cm:1e-2,km:1e3,ft:0.3048,"in":0.0254}};
-var F={f:{l:"Frequência f",g:"freq",u:"MHz",v:100},dt:{l:"Intervalo temporal Δt",g:"tempo",u:"ns",v:5.05},dx:{l:"Distância Δx",g:"dist",u:"m",v:1},pr:{l:"P_R (rad/m)",g:null,v:3.17}};
-var M={direto:{n:"Direto (P_R)",c:["f","dt","dx"]},dt:{n:"Inverso: Δt",c:["pr","dx","f"]},dx:{n:"Inverso: Δx",c:["pr","f","dt"]},f:{n:"Inverso: f",c:["pr","dx","dt"]}};
-var modo="direto";
+var F={f:{l:"Frequência f",g:"freq"},dt:{l:"Intervalo temporal Δt",g:"tempo"},dx:{l:"Distância Δx",g:"dist"},pr:{l:"P_R (rad/m)",g:null}};
+var M={direto:{n:"Direto",c:["f","dt","dx"]},dt:{n:"Δt",c:["pr","dx","f"]},dx:{n:"Δx",c:["pr","f","dt"]},f:{n:"f",c:["pr","dx","dt"]}};
+var S={v:{f:"100",dt:"5,05",dx:"1",pr:"3,17301"},u:{f:"MHz",dt:"ns",dx:"m"}};
+var modo="direto",SUP={"-":"⁻","0":"⁰","1":"¹","2":"²","3":"³","4":"⁴","5":"⁵","6":"⁶","7":"⁷","8":"⁸","9":"⁹"};
+var TF=[[1e9,"GHz"],[1e6,"MHz"],[1e3,"kHz"],[1,"Hz"]],TT=[[1,"s"],[1e-3,"ms"],[1e-6,"µs"],[1e-9,"ns"],[1e-12,"ps"]],TD=[[1e3,"km"],[1,"m"],[1e-2,"cm"],[1e-3,"mm"]];
 var $=function(i){return document.getElementById(i)};
-
-function pos(v,n){
-  if(v===""||v===null||isNaN(v)) throw new Error(n+": informe um valor numérico.");
-  v=Number(v);
-  if(!isFinite(v)) throw new Error(n+": o valor deve ser finito.");
-  if(v<=0) throw new Error(n+" deve ser positivo.");
-  return v;
-}
-function fin(v,n){ if(!isFinite(v)) throw new Error("Erro numérico: "+n+" não é finito."); return v; }
-function fmt(v){ return Number(v).toPrecision(6).replace(/\.?0+(e|$)/,"$1"); }
-
+function num(s){return Number(String(s).trim().replace(",","."))}
+function pos(s,n){if(String(s).trim()==="")throw new Error(n+": informe um valor numérico.");var v=num(s);if(!isFinite(v))throw new Error(n+": valor numérico inválido.");if(v<=0)throw new Error(n+" deve ser positivo.");return v}
+function fin(v,n){if(!isFinite(v))throw new Error("Erro numérico: "+n+" não é finito.");return v}
+function fmt(v){var a=Math.abs(v);if(a===0)return"0";var o={useGrouping:false,maximumFractionDigits:6};
+  if(a>=1e6||a<1e-3){var e=Math.floor(Math.log10(a)),m=parseFloat((v/Math.pow(10,e)).toPrecision(6));if(Math.abs(m)>=10){m/=10;e++}
+    return m.toLocaleString("pt-BR",o)+" × 10"+String(e).replace(/./g,function(c){return SUP[c]})}
+  return parseFloat(v.toPrecision(6)).toLocaleString("pt-BR",o)}
+function eng(v,t){for(var i=0;i<t.length;i++){if(v>=t[i][0]*0.999999)return fmt(v/t[i][0])+" "+t[i][1]}var l=t[t.length-1];return fmt(v/l[0])+" "+l[1]}
 function build(){
-  var h="";
-  M[modo].c.forEach(function(k){
-    var d=F[k];
-    h+='<label for="in_'+k+'">'+d.l+'</label><div class="row"><input id="in_'+k+'" type="number" step="any" value="'+d.v+'">';
-    if(d.g){ h+='<select id="un_'+k+'">'+Object.keys(U[d.g]).map(function(u){return '<option'+(u===d.u?' selected':'')+'>'+u+'</option>'}).join("")+'</select>'; }
-    h+='</div>';
-  });
-  $("fields").innerHTML=h;
-  $("tdrBox").style.display=(modo==="direto")?"flex":"none";
-  $("out").innerHTML="";
-  document.querySelectorAll("#modes button").forEach(function(b){b.className=(b.dataset.m===modo)?"on":""});
+  var h="";M[modo].c.forEach(function(k){var d=F[k];
+    h+='<div class="fld"><div><label for="in_'+k+'">'+d.l+'</label><input id="in_'+k+'" inputmode="decimal" autocomplete="off" value="'+S.v[k]+'"></div>';
+    if(d.g)h+='<select id="un_'+k+'" aria-label="Unidade">'+Object.keys(U[d.g]).map(function(u){return'<option'+(u===S.u[k]?' selected':'')+'>'+u+'</option>'}).join("")+'</select>';
+    h+='</div>'});
+  $("fields").innerHTML=h;$("out").innerHTML="";
+  document.querySelectorAll("#modes button").forEach(function(b){b.className=b.dataset.m===modo?"on":""});
 }
-function get(k){
-  var d=F[k],v=$("in_"+k).value;
-  if(!d.g) return pos(v,"P_R");
-  var u=$("un_"+k).value;
-  return pos(v,d.l)*U[d.g][u];
-}
-function msg(c,t){return '<div class="msg '+c+'">'+t+'</div>'}
-
+function get(k){var d=F[k];if(!d.g)return pos(S.v[k],"P_R");return pos(S.v[k],d.l)*U[d.g][S.u[k]]}
+function row(a,b){return'<div class="r"><span>'+a+'</span><b>'+b+'</b></div>'}
+function msg(c,t){return'<div class="msg '+c+'">'+t+'</div>'}
 function calc(){
   try{
-    var out="";
-    if(modo==="direto"){
-      var f=get("f"),dt=get("dt"),dx=get("dx"),tdr=$("tdr").checked;
-      if(tdr) dt=dt/2;
-      var w=2*Math.PI*f,pr=fin(w*dt/dx,"P_R"),vp=fin(dx/dt,"velocidade de fase"),lam=fin(2*Math.PI/pr,"comprimento de onda"),ph=fin(pr*dx,"fase");
-      $("cmpPr").value=pr;
-      out='<div class="msg ok res"><div class="big">P<sub>R</sub> = '+fmt(pr)+' rad/m</div>'+
-        '<div>ω = '+fmt(w)+' rad/s</div><div>Velocidade de fase = '+fmt(vp)+' m/s ('+fmt(vp/299792458)+' c)</div>'+
-        '<div>Comprimento de onda = '+fmt(lam)+' m</div><div>Deslocamento de fase = '+fmt(ph)+' rad ('+fmt(ph*180/Math.PI)+'°)</div></div>';
-      if(f*dt>=1) out+=msg("wa","O atraso corresponde a um ou mais ciclos completos: a fase medida é ambígua módulo 2π (pode ser necessário phase unwrapping).");
-      if(tdr) out+=msg("wa","Δt tratado como tempo de ida e volta (dividido por 2).");
-    } else if(modo==="dt"){
-      var pr=get("pr"),dx=get("dx"),f=get("f");
-      out=msg("ok",'<span class="big">Δt = '+fmt(fin(pr*dx/(2*Math.PI*f),"Δt"))+' s</span>');
-    } else if(modo==="dx"){
-      var pr=get("pr"),f=get("f"),dt=get("dt");
-      out=msg("ok",'<span class="big">Δx = '+fmt(fin(2*Math.PI*f*dt/pr,"Δx"))+' m</span>');
-    } else {
-      var pr=get("pr"),dx=get("dx"),dt=get("dt");
-      out=msg("ok",'<span class="big">f = '+fmt(fin(pr*dx/(2*Math.PI*dt),"f"))+' Hz</span>');
-    }
-    $("out").innerHTML=out;
-  }catch(e){ $("out").innerHTML=msg("er",e.message); }
+    var tdr=$("tdr").checked,f,dt,dx,pr,w,solved;
+    if(modo==="direto"){f=get("f");dt=get("dt");dx=get("dx");if(tdr)dt/=2;pr=fin(2*Math.PI*f*dt/dx,"P_R")}
+    else{pr=get("pr");
+      if(modo==="dt"){dx=get("dx");f=get("f");dt=fin(pr*dx/(2*Math.PI*f),"Δt")}
+      else if(modo==="dx"){f=get("f");dt=get("dt");if(tdr)dt/=2;dx=fin(2*Math.PI*f*dt/pr,"Δx")}
+      else{dx=get("dx");dt=get("dt");if(tdr)dt/=2;f=fin(pr*dx/(2*Math.PI*dt),"f")}}
+    w=2*Math.PI*f;var vp=fin(dx/dt,"velocidade de fase"),lam=fin(2*Math.PI/pr,"comprimento de onda"),ph=pr*dx;
+    var big=modo==="direto"?'P<sub>R</sub> = '+fmt(pr)+' rad/m':modo==="dt"?'Δt = '+eng(tdr?2*dt:dt,TT):modo==="dx"?'Δx = '+eng(dx,TD):'f = '+eng(f,TF);
+    var o='<div class="res"><small>Resultado</small><div class="big">'+big+'</div>';
+    if(modo!=="direto")o+=row("P<sub>R</sub>",fmt(pr)+" rad/m");
+    o+=row("ω",fmt(w)+" rad/s")+row("Velocidade de fase",fmt(vp)+" m/s ("+fmt(vp/299792458)+" c)")+row("Comprimento de onda",eng(lam,TD))+row("Defasagem em Δx",fmt(ph)+" rad ("+fmt(ph*180/Math.PI)+"°)")+'</div>';
+    if(f*dt>=1)o+=msg("wa","O atraso corresponde a um ou mais ciclos completos: a fase medida é ambígua módulo 2π (pode ser necessário phase unwrapping).");
+    if(tdr)o+=msg("wa","Δt tratado como tempo de ida e volta (percurso simples = Δt/2).");
+    $("out").innerHTML=o;$("cmpPr").value=String(fmt(pr)).replace(/ × 10.*/,"");
+    $("cmpPr").dataset.v=pr;
+  }catch(e){$("out").innerHTML=msg("er",e.message)}
 }
 function cmp(){
-  try{
-    var pr=Number($("cmpPr").value),ref=Number($("ref").value);
-    if($("cmpPr").value===""||!isFinite(pr)) throw new Error("Informe o P_R a comparar.");
-    if($("ref").value===""||!isFinite(ref)||ref===0) throw new Error("β de referência deve ser finito e diferente de zero.");
+  try{var pr=$("cmpPr").dataset.v&&$("cmpPr").value===String(fmt(Number($("cmpPr").dataset.v))).replace(/ × 10.*/,"")?Number($("cmpPr").dataset.v):num($("cmpPr").value),ref=num($("ref").value);
+    if($("cmpPr").value===""||!isFinite(pr))throw new Error("Informe o P_R a comparar.");
+    if($("ref").value===""||!isFinite(ref)||ref===0)throw new Error("β de referência deve ser finito e diferente de zero.");
     var ea=Math.abs(pr-ref),er=ea/Math.abs(ref)*100;
-    var h=msg("ok","Diferença absoluta: "+fmt(ea)+" rad/m<br>Erro relativo: "+fmt(er)+"%");
-    if(!$("orig").value.trim()) h+=msg("wa","Informe a origem da referência.");
-    $("cmpOut").innerHTML=h;
-  }catch(e){ $("cmpOut").innerHTML=msg("er",e.message); }
+    var h=msg("wa","Diferença absoluta: "+fmt(ea)+" rad/m<br>Erro relativo: "+fmt(er)+"%");
+    if(!$("orig").value.trim())h+=msg("wa","Informe a origem da referência.");
+    $("cmpOut").innerHTML=h}catch(e){$("cmpOut").innerHTML=msg("er",e.message)}
 }
-Object.keys(M).forEach(function(k){
-  var b=document.createElement("button");b.textContent=M[k].n;b.dataset.m=k;
-  b.onclick=function(){modo=k;build()};$("modes").appendChild(b);
-});
-$("go").onclick=calc;$("cmp").onclick=cmp;
-build();
+Object.keys(M).forEach(function(k){var b=document.createElement("button");b.textContent=M[k].n;b.dataset.m=k;b.onclick=function(){modo=k;build()};$("modes").appendChild(b)});
+$("fields").addEventListener("input",function(e){var k=e.target.id.slice(3);if(e.target.id.indexOf("in_")===0)S.v[k]=e.target.value;calc()});
+$("fields").addEventListener("change",function(e){if(e.target.id.indexOf("un_")===0){S.u[e.target.id.slice(3)]=e.target.value;calc()}});
+$("fields").addEventListener("keydown",function(e){if(e.key==="Enter")calc()});
+$("tdr").onchange=calc;$("go").onclick=calc;$("cmp").onclick=cmp;
+build();calc();
 </script>
 </body>
 </html>
